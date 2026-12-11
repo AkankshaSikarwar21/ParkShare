@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | ParkShare{% endblock %}
+
+{% block content %}
+
+<section class="container py-5" style="margin-top: 70px;">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7 col-md-9">
+
+            <div class="text-center mb-4">
+
+                <div class="mb-3">
+                    <i class="fa-solid fa-square-parking text-success"
+                       style="font-size: 55px;"></i>
+                </div>
+
+                <h1 class="fw-bold">Join ParkShare</h1>
+
+                <p class="text-muted">
+                    Create your account and become part of smarter parking.
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow rounded-4">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <h4 class="fw-bold mb-4">Create Your Account</h4>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'register' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Username
+                            </label>
+
+                            <input type="text"
+                                   name="username"
+                                   class="form-control"
+                                   placeholder="Choose a username"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   placeholder="Enter your email"
+                                   autocomplete="email"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Phone Number
+                            </label>
+
+                            <input type="tel"
+                                   name="phone"
+                                   class="form-control"
+                                   placeholder="Enter your phone number"
+                                   autocomplete="tel">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                I want to use ParkShare as
+                            </label>
+
+                            <select name="role"
+                                    class="form-select"
+                                    required>
+
+                                <option value="SEEKER">
+                                    Parking Seeker
+                                </option>
+
+                                <option value="OWNER">
+                                    Parking Owner
+                                </option>
+
+                                <option value="BOTH">
+                                    Both Owner and Seeker
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Password
+                            </label>
+
+                            <div class="input-group">
+
+                                <input type="password"
+                                       name="password"
+                                       id="registerPassword"
+                                       class="form-control"
+                                       placeholder="Create a password"
+                                       autocomplete="new-password"
+                                       minlength="8"
+                                       required>
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="toggleRegisterPassword">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <small class="text-muted">
+                                Use at least 8 characters.
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                Confirm Password
+                            </label>
+
+                            <input type="password"
+                                   name="confirm_password"
+                                   class="form-control"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   required>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success btn-lg w-100 rounded-3">
+
+                            Create Account
+                            <i class="fa-solid fa-arrow-right ms-2"></i>
+
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-4">
+
+                        <p class="text-muted mb-0">
+                            Already have an account?
+
+                            <a href="{% url 'login' %}"
+                               class="text-success fw-bold text-decoration-none">
+                                Login
+                            </a>
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const toggle = document.getElementById("toggleRegisterPassword");
+    const password = document.getElementById("registerPassword");
+
+    if (toggle && password) {
+
+        toggle.addEventListener("click", function () {
+
+            const visible = password.type === "password";
+
+            password.type = visible ? "text" : "password";
+
+            toggle.innerHTML = visible
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}Find Parking | ParkShare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Find Your Parking Space</h2>
+        <p class="text-muted">Search available parking spaces near your destination.</p>
+    </div>
+
+    <!-- Search and filters -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'search_spaces' %}">
+                <div class="row g-3">
+
+                    <div class="col-md-5">
+                        <label class="form-label">Location</label>
+                        <input
+                            type="text"
+                            name="location"
+                            class="form-control"
+                            placeholder="Enter city or area"
+                            value="{{ location }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Vehicle Type</label>
+                        <select name="vehicle" class="form-select">
+                            <option value="">Any vehicle</option>
+                            <option value="Two Wheeler"
+                                {% if vehicle == "Two Wheeler" %}selected{% endif %}>
+                                Two Wheeler
+                            </option>
+                            <option value="Four Wheeler"
+                                {% if vehicle == "Four Wheeler" %}selected{% endif %}>
+                                Four Wheeler
+                            </option>
+                            <option value="Any"
+                                {% if vehicle == "Any" %}selected{% endif %}>
+                                Any
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Maximum price/hour (₹)</label>
+                        <input
+                            type="number"
+                            name="max_price"
+                            class="form-control"
+                            min="1"
+                            step="0.01"
+                            placeholder="e.g. 50"
+                            value="{{ max_price }}">
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search me-1"></i> Search Parking
+                        </button>
+
+                        <a href="{% url 'search_spaces' %}"
+                           class="btn btn-outline-secondary">
+                            Clear Filters
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search results -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Available Parking Spaces</h4>
+        <span class="text-muted">{{ spaces|length }} results</span>
+    </div>
+
+    {% if spaces %}
+    <div class="row g-4">
+
+        {% for space in spaces %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <span class="badge bg-success mb-2">
+                        Available
+                    </span>
+
+                    <h5 class="fw-bold">{{ space.title }}</h5>
+
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt text-success"></i>
+                        {{ space.address }}, {{ space.city }}
+                    </p>
+
+                    <p class="mb-2">
+                        <i class="fas fa-car text-success"></i>
+                        {{ space.vehicle_type }}
+                    </p>
+
+                    {% if space.description %}
+                    <p class="text-muted">
+                        {{ space.description|truncatewords:20 }}
+                    </p>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="text-success fw-bold mb-0">
+                                ₹{{ space.price_per_hour }}
+                            </h5>
+                            <small class="text-muted">per hour</small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-parking fa-3x text-muted mb-3"></i>
+        <h4>No parking spaces found</h4>
+        <p class="text-muted">
+            Try another location or change your filters.
+        </p>
+        <a href="{% url 'search_spaces' %}"
+           class="btn btn-outline-success">
+            Show All Parking Spaces
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

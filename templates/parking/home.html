@@ -1,0 +1,176 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ParkShare | Find Your Perfect Parking Space{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6 hero-content">
+                <div class="hero-tag">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Smart parking starts here
+                </div>
+
+                <h1>
+                    Parking made
+                    <span>simple.</span>
+                    Space made useful.
+                </h1>
+
+                <p class="hero-description">
+                    Discover nearby parking spaces or earn money by sharing
+                    your unused parking spot with people around you.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'search_spaces' %}"
+                       class="btn btn-success btn-lg rounded-pill px-4">
+                        Find Parking
+                        <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="btn btn-outline-dark btn-lg rounded-pill px-4">
+                        Become an Owner
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div><strong>Easy</strong><small>Booking</small></div>
+                    <div><strong>Smart</strong><small>Discovery</small></div>
+                    <div><strong>Secure</strong><small>Payments</small></div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <img
+                        src="https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=1000"
+                        alt="Modern parking facility">
+
+                    <div class="floating-card">
+                        <div class="floating-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <strong>Parking nearby</strong>
+                            <p>Find your next spot</p>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-success ms-auto"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="container">
+
+        <form method="GET"
+              action="{% url 'search_spaces' %}"
+              id="searchForm"
+              class="search-box">
+
+            <div class="search-field">
+                <i class="fa-solid fa-location-dot"></i>
+                <div>
+                    <label for="locationInput">Location</label>
+                    <input
+                        type="text"
+                        id="locationInput"
+                        name="location"
+                        placeholder="Enter city or area">
+                </div>
+            </div>
+
+            <div class="search-field">
+                <i class="fa-solid fa-car"></i>
+                <div>
+                    <label for="vehicleInput">Vehicle</label>
+                    <select id="vehicleInput" name="vehicle">
+                        <option value="">Any vehicle</option>
+                        <option value="Two Wheeler">Two Wheeler</option>
+                        <option value="Four Wheeler">Four Wheeler</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success search-button"
+                    id="searchButton">
+                Search Parking
+                <i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+
+            <button type="button"
+                    class="location-button"
+                    id="gpsButton"
+                    title="Use my location">
+                <i class="fa-solid fa-crosshairs"></i>
+            </button>
+        </form>
+
+        <p id="locationStatus" class="location-status"></p>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <div class="section-heading text-center">
+            <span>WHY PARKSHARE?</span>
+            <h2>Parking without the headache.</h2>
+            <p>Everything you need for a smoother parking experience.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <h4>Find nearby spaces</h4>
+                    <p>Discover convenient parking around your destination.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fa-solid fa-clock"></i>
+                    <h4>Book your time</h4>
+                    <p>Choose your parking duration and calculate the cost.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fa-solid fa-wallet"></i>
+                    <h4>Earn from your space</h4>
+                    <p>Make unused parking space useful and earn money.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="owner-banner">
+    <div class="container">
+        <div class="owner-banner-content">
+            <div>
+                <span>HAVE AN EMPTY PARKING SPACE?</span>
+                <h2>Turn your empty space into income.</h2>
+                <p>Share your parking space with people who need it.</p>
+            </div>
+
+            <a href="{% url 'register' %}"
+               class="btn btn-light rounded-pill px-4">
+                Start Sharing
+                <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
