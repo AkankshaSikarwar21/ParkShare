@@ -1,3 +1,4 @@
+from django.urls import reverse
 
 from django.test import TestCase
 from django.contrib.auth import get_user_model
@@ -63,3 +64,24 @@ class BookingModelTests(TestCase):
         )
 
         self.assertEqual(booking.duration_hours, 3)
+    def test_slot_booking_prevents_overlap(self):
+        self.client.force_login(self.seeker)
+        day = timezone.localdate() + timedelta(days=1)
+        value = day.isoformat() + "T10:00"
+        url = reverse("create_booking", args=[self.space.pk])
+        self.assertEqual(self.client.post(url, {"slot_start": value}).status_code, 302)
+        booking = Booking.objects.get(space=self.space)
+        self.assertEqual(booking.total_amount, self.space.price_per_hour)
+        self.assertEqual(booking.end_time - booking.start_time, timedelta(hours=1))
+        response = self.client.get(url, {"date": day.isoformat()})
+        slot = next(s for s in response.context["slots"] if s["value"] == value)
+        self.assertFalse(slot["available"])
+        self.client.post(url, {"slot_start": value})
+        self.assertEqual(Booking.objects.filter(space=self.space).count(), 1)
+
+    def test_rejects_non_hour_slot(self):
+        self.client.force_login(self.seeker)
+        day = timezone.localdate() + timedelta(days=1)
+        url = reverse("create_booking", args=[self.space.pk])
+        self.client.post(url, {"slot_start": day.isoformat() + "T10:30"})
+        self.assertFalse(Booking.objects.filter(space=self.space).exists())

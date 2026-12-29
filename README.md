@@ -1,282 +1,65 @@
-# 🚗 ParkShare – Peer-to-Peer Parking Marketplace
+# ParkShare
 
-**Find parking. Book your space. Earn from unused parking.**
+A Django parking marketplace for discovering, listing and requesting parking spaces. Built with Python, Django, JavaScript, Bootstrap and CSS.
 
-ParkShare is a Django-based peer-to-peer parking marketplace that connects parking space owners with people looking for convenient parking.
+## What it does
 
-The platform allows owners to list available parking spaces and seekers to search for suitable spaces based on location, vehicle type, and price.
+- Owners can create, edit and remove parking listings with hourly rates, vehicle types and optional coordinates.
+- Seekers can filter listings by location, vehicle type and maximum price.
+- The Mumbai city guide features a scroll-driven vehicle tour, landmark stops, parking pins, map controls and light/dark themes.
+- The booking page offers one-hour slots, shows unavailable times and checks for overlapping pending or confirmed bookings.
+- A local animated street scene previews car, bike and bus traffic. Destination directions open in Google Maps.
+- Booking history supports cancellation. Owners can process booking requests through the application.
 
----
+The illustrated map works locally. Street tiles use OpenFreeMap and optional road routing uses the public OSRM demo service. These external services require internet access and have no uptime guarantee. The city tour and traffic scene are illustrative, not live vehicle tracking.
 
-## 📌 Project Overview
+## Run locally
 
-Finding safe and affordable parking can be difficult, especially in crowded residential and commercial areas.
-
-ParkShare aims to solve this problem by allowing people to share unused parking spaces with others.
-
-### 🎯 Objectives
-
-- Make parking spaces easier to discover.
-- Help parking owners earn money from unused spaces.
-- Provide a simple parking search and booking experience.
-- Build a responsive and user-friendly web application.
-
----
-
-## ✨ Features
-
-### Implemented / Core Functionality
-
-- User registration and login.
-- User roles for parking owners and seekers.
-- Add and manage parking spaces.
-- View your listed parking spaces.
-- Search parking spaces by location.
-- Filter spaces by vehicle type.
-- Filter spaces by maximum hourly price.
-- Edit and delete parking listings.
-
-### Additional Modules
-
-- Booking management.
-- Payment module.
-- Complaint management.
-
-*The additional modules are part of the project structure; their complete workflows and integrations are still being developed and tested.*
-
-### Planned Enhancements
-
-- Interactive map and location-based search.
-- GPS-based nearby parking discovery.
-- Camera integration.
-- Real-time parking availability.
-- Email and in-app notifications.
-- Parking reviews and ratings.
-- Payment gateway integration.
-- Owner and seeker dashboards.
-
----
-
-## 🛠️ Technology Stack
-
-| Category | Technology |
-|---|---|
-| Backend | Python, Django |
-| Frontend | HTML, CSS, JavaScript, Bootstrap |
-| Database | SQLite (development), PostgreSQL (deployment) |
-| Static Files | WhiteNoise |
-| Version Control | Git, GitHub |
-| Deployment | Render |
-| API / Server | Django, Gunicorn |
-
----
-
-## 📁 Project Structure
-
-```text
-ParkShare/
-│
-├── accounts/
-│   ├── migrations/
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   └── admin.py
-│
-├── parking/
-│   ├── migrations/
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   └── admin.py
-│
-├── bookings/
-│   ├── migrations/
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   └── admin.py
-│
-├── payments/
-│   ├── migrations/
-│   ├── models.py
-│   ├── views.py
-│   └── admin.py
-│
-├── complaints/
-│   ├── migrations/
-│   ├── models.py
-│   ├── views.py
-│   └── admin.py
-│
-├── notifications/
-├── reviews/
-│
-├── config/
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── asgi.py
-│
-├── templates/
-│   ├── accounts/
-│   └── parking/
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── manage.py
-├── requirements.txt
-├── requirements-dev.txt
-├── .gitignore
-├── .env.example
-└── README.md
-```
-
----
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/AkankshaSikarwar21/ParkShare.git
-```
-
-### 2. Open the project directory
-
-```bash
-cd ParkShare
-```
-
-### 3. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 4. Activate the virtual environment
-
-**Windows PowerShell:**
+Use Python 3.13 and Git.
 
 ```powershell
+git clone https://github.com/AkankshaSikarwar21/ParkShare.git
+cd ParkShare
+python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-
-### 5. Install dependencies
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-### 6. Configure environment variables
+Copy `.env.example` to `.env` and configure local settings. Set `DEBUG=True`, a local `SECRET_KEY` and `ALLOWED_HOSTS=localhost,127.0.0.1`. Leave `DATABASE_URL` unset to use SQLite.
 
-Create a `.env` file in the project root using `.env.example` as a reference.
-
-Add your own secret key and local development settings.
-
-### 7. Apply database migrations
-
-```bash
+```powershell
 python manage.py migrate
-```
-
-### 8. Run the development server
-
-```bash
+python manage.py seed_mumbai_demo --confirm-demo
 python manage.py runserver
 ```
 
-Open your browser:
+Open http://127.0.0.1:8000/ . Register a seeker account, search for a listing and choose an available slot. The seed command creates fictional demo bays near real Mumbai buildings with approximate coordinates and sample prices. Run it only against a demo database.
 
-http://127.0.0.1:8000/
+## Checks
 
----
-
-## 🔐 Environment Variables
-
-The project uses environment variables for configuration.
-
-| Variable | Purpose |
-|---|---|
-| SECRET_KEY | Django secret key |
-| DEBUG | Development or production mode |
-| ALLOWED_HOSTS | Allowed website hosts |
-| CSRF_TRUSTED_ORIGINS | Trusted website origins |
-| DATABASE_URL | PostgreSQL database connection |
-
-Never upload your `.env` file or secret keys to GitHub.
-
----
-
-## 🧪 Development
-
-Run Django system checks:
-
-```bash
+```powershell
 python manage.py check
+python manage.py test bookings
 ```
 
-Create migrations after model changes:
+## Deployment
 
-```bash
-python manage.py makemigrations
-```
+For a hosted environment, configure a Python service with PostgreSQL and set `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `DATABASE_URL` in the host's environment settings. Use your actual HTTPS origin for the trusted origin.
 
-Apply migrations:
+Build with `python -m pip install -r requirements.txt` and `python manage.py collectstatic --noinput`. Apply migrations against the intended database with `python manage.py migrate`. Start the service with `gunicorn config.wsgi:application`.
 
-```bash
-python manage.py migrate
-```
+Hosted deployment and a public URL depend on your hosting account. Keep demo seeding separate from a production database.
 
-Collect static files:
+## Project highlights
 
-```bash
-python manage.py collectstatic --noinput
-```
+**ParkShare | Django, Python, JavaScript, PostgreSQL, OpenStreetMap**
 
----
+- Developed a peer-to-peer parking marketplace with owner listings, filtered discovery and time-slot booking.
+- Built a scroll-driven Mumbai map experience with interactive parking markers, animated vehicles and responsive light/dark themes.
+- Implemented booking overlap checks, hourly pricing and cancellation workflows using Django models and views.
 
-## 🚀 Deployment
+## Developer
 
-ParkShare is being prepared for deployment using:
+Akanksha Sikarwar · [GitHub](https://github.com/AkankshaSikarwar21)
 
-- GitHub for source code.
-- Render for hosting.
-- PostgreSQL for the production database.
-- Gunicorn as the application server.
-- WhiteNoise for static file serving.
-
-Deployment configuration and production testing are in progress.
-
----
-
-## 🔮 Future Scope
-
-- Live parking availability.
-- GPS-based discovery.
-- Interactive maps.
-- Secure online payments.
-- Booking confirmations and notifications.
-- Reviews and ratings.
-- Advanced analytics for parking owners.
-
----
-
-## 👩‍💻 Developer
-
-**Akanksha Sikarwar**
-
-B.Tech – Artificial Intelligence and Data Science
-
-Samrat Ashok Technological Institute, Vidisha
-
-GitHub: https://github.com/AkankshaSikarwar21
-
----
-
-## 📄 License
-
-This project is currently developed for educational and portfolio purposes.
+Developed for educational and portfolio purposes.
