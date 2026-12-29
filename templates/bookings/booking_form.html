@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book parking | ParkShare{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/booking-ride.css' %}">
+<section class="booking-ride-page">
+  <div class="booking-wrap">
+    <a href="{% url 'search_spaces' %}" class="booking-back">← Back to parking</a>
+    <div class="booking-heading"><div><small>PARKSHARE · BOOKING</small><h1>Reserve your space.</h1></div><span class="booking-rate">₹{{ space.price_per_hour }} / hour</span></div>
+    <div class="ride-scene" aria-label="Illustrated road with passing vehicles">
+      <svg viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="rideWindows" width="13" height="15" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="5" height="7" rx="1" fill="#f3d49b"/></pattern>
+          <path id="laneA" d="M-80 151 Q180 132 430 153 T980 151"/>
+          <path id="laneB" d="M980 184 Q720 165 470 186 T-80 184"/>
+        </defs>
+        <rect width="900" height="220" fill="#c7e0d5"/>
+        <circle cx="760" cy="34" r="22" fill="#f9d394"/>
+        <g fill="#90ae9c">
+          <path d="M0 122V73h42v49h12V48h51v74h14V88h34v34h10V61h44v61h14V38h48v84h17V77h43v45h14V58h32v64h20V81h51v41h12V51h45v71h16V75h38v47h18V42h49v80h16V68h39v54h17V89h42v33h18V63h49v59h14V80h35v42h13V54h51v68h17V83h60v39Z"/>
+        </g>
+        <g fill="url(#rideWindows)" opacity=".8">
+          <path d="M54 48h51v74H54z M219 38h48v84h-48z M390 51h45v71h-45z M496 42h49v80h-49z M696 63h49v59h-49z M809 54h51v68h-51z"/>
+        </g>
+        <path d="M0 119 Q180 105 350 122 T700 120 T900 116 V150H0Z" fill="#669478"/>
+        <g fill="#397a58"><circle cx="25" cy="115" r="13"/><circle cx="139" cy="115" r="15"/><circle cx="300" cy="119" r="12"/><circle cx="462" cy="117" r="15"/><circle cx="625" cy="119" r="13"/><circle cx="856" cy="114" r="16"/></g>
+        <path d="M0 131 Q180 112 430 133 T900 131 V205 Q720 184 470 205 T0 205Z" fill="#354740"/>
+        <path d="M0 169 Q180 150 430 171 T900 169" fill="none" stroke="#e6cf98" stroke-width="2" stroke-dasharray="15 12"/>
+        <path d="M0 207 Q180 188 430 209 T900 207 V220H0Z" fill="#87aa83"/>
+        <g class="ride-car">
+          <path d="M-19 0l5-8h22l10 8 3 6h-42Z" fill="#ef9151" stroke="#593b28" stroke-width="1.5"/>
+          <path d="M-10-6H5l6 6h-25Z" fill="#d4e8df"/><circle cx="-12" cy="7" r="4" fill="#202e29"/><circle cx="12" cy="7" r="4" fill="#202e29"/>
+          <animateMotion dur="8s" repeatCount="indefinite"><mpath href="#laneA"/></animateMotion>
+        </g>
+        <g class="ride-bike">
+          <circle cx="-12" cy="5" r="5" fill="none" stroke="#26362f" stroke-width="2.5"/><circle cx="12" cy="5" r="5" fill="none" stroke="#26362f" stroke-width="2.5"/>
+          <path d="M-12 5l8-9 8 9h-16m16 0 5-13 4 0" fill="none" stroke="#dc7543" stroke-width="2.5"/>
+          <circle cx="-1" cy="-13" r="4" fill="#344b40"/><path d="M-1-9l-4 7 9 5m-5-12 9 5" stroke="#345a49" stroke-width="4" fill="none"/>
+          <animateMotion dur="8s" begin="-4s" repeatCount="indefinite"><mpath href="#laneA"/></animateMotion>
+        </g>
+        <g>
+          <rect x="-30" y="-12" width="60" height="22" rx="5" fill="#bd5545" stroke="#713f33" stroke-width="1.5"/>
+          <rect x="-24" y="-8" width="47" height="9" rx="2" fill="#dcece3"/>
+          <path d="M-12-8v9M0-8v9M12-8v9" stroke="#8a6252" stroke-width="2"/>
+          <circle cx="-19" cy="10" r="4" fill="#24332d"/><circle cx="19" cy="10" r="4" fill="#24332d"/>
+          <animateMotion dur="11s" repeatCount="indefinite"><mpath href="#laneB"/></animateMotion>
+        </g>
+      </svg>
+      <div class="ride-scene-label">● MUMBAI STREET RIDE</div>
+      <button type="button" id="ride-motion" aria-pressed="false">Ⅱ Pause traffic</button>
+    </div>
+    <div class="ride-options">
+      <span>Journey preview to <strong>{{ space.title }}</strong></span>
+      <div role="group" aria-label="Preview vehicle">
+        <button type="button" data-vehicle="car" aria-pressed="true">🚗 Car</button>
+        <button type="button" data-vehicle="bike" aria-pressed="false">🏍 Bike</button>
+      </div>
+    </div>
+    <div class="booking-layout">
+      <div class="slot-panel">
+        <h2>Choose a time slot</h2>
+        <p class="slot-muted">Select an available one-hour slot. Times are in India Standard Time.</p>
+        <form method="get" class="slot-date">
+          <label for="slot-date">Booking date</label>
+          <input id="slot-date" type="date" name="date" min="{{ today }}" value="{{ selected_date }}" required>
+          <button type="submit">Show slots</button>
+        </form>
+        <form method="post" id="slot-form">
+          {% csrf_token %}
+          <div class="slot-grid">
+            {% for slot in slots %}
+            <label class="slot-choice {% if not slot.available %}slot-disabled{% endif %}">
+              <input type="radio" name="slot_start" value="{{ slot.value }}" required {% if not slot.available %}disabled{% endif %}>
+              <strong>{{ slot.label }}</strong><small>{% if slot.available %}Available{% else %}Unavailable{% endif %}</small>
+            </label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="slot-submit">Submit booking request ↗</button>
+        </form>
+      </div>
+      <aside class="booking-summary">
+        <small>PARKING LOCATION</small>
+        <h2>{{ space.title }}</h2>
+        <p>{{ space.address }}, {{ space.city }}</p>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination|urlencode }}" target="_blank" rel="noopener">Open directions ↗</a>
+        <p class="slot-muted mt-3">The road scene is an illustration. Directions open the actual destination.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+<script src="{% static 'js/booking-ride.js' %}"></script>
+{% endblock %}

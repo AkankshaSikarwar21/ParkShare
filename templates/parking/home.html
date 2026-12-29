@@ -1,126 +1,145 @@
-
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load static %}
-
-{% block title %}ParkShare | Find Your Perfect Parking Space{% endblock %}
-
+{% block title %}ParkShare | Mumbai City Ride{% endblock %}
 {% block content %}
 
-<section class="hero-section">
+
+{{ map_spaces|json_script:"ps-map-spaces" }}
+<section class="city-hero">
+  <div class="city-inner">
+    <div class="city-kicker"><span class="city-dot"></span> PARKSHARE CITY GUIDE · MUMBAI</div>
+    <h1>Ride through <span>Bombay.</span></h1>
+    <p>Discover iconic streets, follow the city’s landmarks and find a parking space along the way.</p>
+    <div class="city-actions">
+      <a class="city-primary" href="#city-tour">Start the city ride <span>↓</span></a>
+      <a class="city-secondary" href="{% url 'search_spaces' %}">Find parking ↗</a>
+    </div>
+    <div class="city-hero-meta"><span>01 — 06 STOPS</span><span>COLABA → GOREGAON</span><span>MUMBAI, INDIA</span></div>
+  </div>
+</section>
+<section id="city-tour" class="city-tour city-inner">
+  <div class="tour-layout">
+    <div class="tour-story">
+      <div class="city-kicker">THE CITY RIDE</div>
+      <h2>Every stop has a story.</h2>
+      <p class="tour-hint">Scroll through the stops to move the car along the road.</p>
+      <article data-stop class="tour-stop"><small>STOP 01 · COLABA</small><h3>Gateway of India</h3><p>Begin at Mumbai’s waterfront gateway, overlooking the Arabian Sea.</p><button type="button">View stop ↗</button></article>
+      <article data-stop class="tour-stop"><small>STOP 02 · FORT</small><h3>CSM Terminus</h3><p>Explore the grand railway terminus at the heart of historic Mumbai.</p><button type="button">View stop ↗</button></article>
+      <article data-stop class="tour-stop"><small>STOP 03 · BACK BAY</small><h3>Marine Drive</h3><p>Follow the sweeping curve of the Queen’s Necklace along the bay.</p><button type="button">View stop ↗</button></article>
+      <article data-stop class="tour-stop"><small>STOP 04 · WORLI</small><h3>Haji Ali Dargah</h3><p>Pause near the causeway leading to the famous island shrine.</p><button type="button">View stop ↗</button></article>
+      <article data-stop class="tour-stop"><small>STOP 05 · MAHIM BAY</small><h3>Bandra–Worli Sea Link</h3><p>See the cable-stayed bridge that connects the city’s western shores.</p><button type="button">View stop ↗</button></article>
+      <article data-stop class="tour-stop"><small>STOP 06 · WESTERN SUBURBS</small><h3>Goregaon</h3><p>Finish in the northern suburbs and explore parking listings near your destination.</p><button type="button">View stop ↗</button></article>
+      <a class="city-primary" href="{% url 'search_spaces' %}">Explore parking ↗</a>
+    </div>
+    <div class="tour-map-panel">
+      <div class="tour-map-header"><div><small>LIVE CITY GUIDE</small><strong id="tour-current">Gateway of India</strong></div><span id="tour-count">01 / 06</span></div>
+      <div id="tour-map" data-booking-url="{% url 'create_booking' 0 %}" aria-label="Mumbai landmark road map"></div>
+      <div class="tour-map-footer"><span id="tour-status" role="status">Preparing illustrated map…</span><button id="tour-play" type="button" disabled>▶ Play ride</button></div>
+    </div>
+  </div>
+</section>
+{% if map_spaces %}
+<section class="city-inner city-listings"><h2>Available parking</h2><p>Featured spaces from your ParkShare network.</p></section>
+{% endif %}
+
+<script src="{% static 'js/city-tour.js' %}"></script>
+<section class="city-inner py-4">
+<form method="get" action="{% url 'search_spaces' %}" class="d-flex flex-wrap gap-2 align-items-center">
+  <label for="city-location" class="fw-bold">Find parking</label>
+  <input id="city-location" name="location" class="form-control" style="width:min(100%,260px)" placeholder="Area or building">
+  <select name="vehicle" class="form-select" style="width:auto" aria-label="Vehicle type">
+    <option value="">Any vehicle</option><option>Two Wheeler</option><option>Four Wheeler</option>
+  </select>
+  <button class="btn btn-success rounded-pill" type="submit">Search</button>
+</form></section>
+<!-- FEATURED PARKING SECTION -->
+<section class="featured-section">
     <div class="container">
-        <div class="row align-items-center gy-5">
-            <div class="col-lg-6 hero-content">
-                <div class="hero-tag">
-                    <i class="fa-solid fa-circle-check"></i>
-                    Smart parking starts here
-                </div>
 
-                <h1>
-                    Parking made
-                    <span>simple.</span>
-                    Space made useful.
-                </h1>
+        <div class="section-heading text-center">
+            <span>EXPLORE PARKING</span>
+            <h2>Featured parking spaces</h2>
+            <p>Discover available parking spaces for your vehicle.</p>
+        </div>
 
-                <p class="hero-description">
-                    Discover nearby parking spaces or earn money by sharing
-                    your unused parking spot with people around you.
-                </p>
+        <div class="row g-4">
 
-                <div class="hero-actions">
-                    <a href="{% url 'search_spaces' %}"
-                       class="btn btn-success btn-lg rounded-pill px-4">
-                        Find Parking
-                        <i class="fa-solid fa-arrow-right ms-2"></i>
-                    </a>
+            {% for space in spaces %}
+            <div class="col-md-6 col-lg-4">
 
-                    <a href="{% url 'register' %}"
-                       class="btn btn-outline-dark btn-lg rounded-pill px-4">
-                        Become an Owner
-                    </a>
-                </div>
+                <div class="parking-card h-100">
 
-                <div class="hero-stats">
-                    <div><strong>Easy</strong><small>Booking</small></div>
-                    <div><strong>Smart</strong><small>Discovery</small></div>
-                    <div><strong>Secure</strong><small>Payments</small></div>
-                </div>
-            </div>
+                    <div class="parking-card-icon">
+                        <i class="fa-solid fa-square-parking"></i>
+                    </div>
 
-            <div class="col-lg-6">
-                <div class="hero-visual">
-                    <img
-                        src="https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=1000"
-                        alt="Modern parking facility">
+                    <div class="parking-card-body">
 
-                    <div class="floating-card">
-                        <div class="floating-icon">
+                        <span class="availability-badge">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Available
+                        </span>
+
+                        <h4>{{ space.title }}</h4>
+                        <p class="parking-location">
                             <i class="fa-solid fa-location-dot"></i>
+                            {{ space.address }}, {{ space.city }}
+                        </p>
+
+                        <p class="parking-description">
+                            {{ space.description|default:"Convenient parking space available for booking."|truncatewords:15 }}
+                        </p>
+
+                        <div class="parking-details">
+                            <span>
+                                <i class="fa-solid fa-car"></i>
+                                {{ space.get_vehicle_type_display }}
+                            </span>
+                            <strong>₹{{ space.price_per_hour }}/hr</strong>
                         </div>
-                        <div>
-                            <strong>Parking nearby</strong>
-                            <p>Find your next spot</p>
-                        </div>
-                        <i class="fa-solid fa-circle-check text-success ms-auto"></i>
+
+                        <a href="{% url 'create_booking' space.id %}"
+                           class="btn btn-success w-100 rounded-pill mt-3">
+                            Book space
+                            <i class="fa-solid fa-arrow-right ms-2"></i>
+                        </a>
+
                     </div>
                 </div>
+
             </div>
-        </div>
-    </div>
-</section>
 
-<section class="search-section">
-    <div class="container">
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-parking text-center">
+                    <i class="fa-solid fa-square-parking"></i>
+                    <h4>No parking spaces available yet</h4>
+                    <p>Be the first owner to list a parking space.</p>
 
-        <form method="GET"
-              action="{% url 'search_spaces' %}"
-              id="searchForm"
-              class="search-box">
-
-            <div class="search-field">
-                <i class="fa-solid fa-location-dot"></i>
-                <div>
-                    <label for="locationInput">Location</label>
-                    <input
-                        type="text"
-                        id="locationInput"
-                        name="location"
-                        placeholder="Enter city or area">
+                    <a href="{% url 'add_space' %}"
+                       class="btn btn-success rounded-pill px-4">
+                        List Your Space
+                    </a>
                 </div>
             </div>
-
-            <div class="search-field">
-                <i class="fa-solid fa-car"></i>
-                <div>
-                    <label for="vehicleInput">Vehicle</label>
-                    <select id="vehicleInput" name="vehicle">
-                        <option value="">Any vehicle</option>
-                        <option value="Two Wheeler">Two Wheeler</option>
-                        <option value="Four Wheeler">Four Wheeler</option>
-                    </select>
-                </div>
+            {% endfor %}
             </div>
 
-            <button type="submit"
-                    class="btn btn-success search-button"
-                    id="searchButton">
-                Search Parking
+        <div class="text-center mt-5">
+            <a href="{% url 'search_spaces' %}"
+               class="btn btn-outline-success rounded-pill px-5">
+                View All Parking Spaces
                 <i class="fa-solid fa-arrow-right ms-2"></i>
-            </button>
+            </a>
+        </div>
 
-            <button type="button"
-                    class="location-button"
-                    id="gpsButton"
-                    title="Use my location">
-                <i class="fa-solid fa-crosshairs"></i>
-            </button>
-        </form>
-
-        <p id="locationStatus" class="location-status"></p>
     </div>
 </section>
 
+<!-- FEATURES SECTION -->
 <section class="features-section">
     <div class="container">
+
         <div class="section-heading text-center">
             <span>WHY PARKSHARE?</span>
             <h2>Parking without the headache.</h2>
@@ -128,40 +147,37 @@
         </div>
 
         <div class="row g-4">
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <i class="fa-solid fa-map-location-dot"></i>
-                    <h4>Find nearby spaces</h4>
-                    <p>Discover convenient parking around your destination.</p>
-                </div>
-            </div>
 
             <div class="col-md-4">
                 <div class="feature-card">
-                    <i class="fa-solid fa-clock"></i>
-                    <h4>Book your time</h4>
-                    <p>Choose your parking duration and calculate the cost.</p>
-                </div>
-            </div>
+                    <i class="fa-solid fa-map-location-dot"></i>
+                                </div>
 
             <div class="col-md-4">
                 <div class="feature-card">
                     <i class="fa-solid fa-wallet"></i>
                     <h4>Earn from your space</h4>
-                    <p>Make unused parking space useful and earn money.</p>
+                    <p>
+                        Make your unused parking space a source of income.
+                    </p>
                 </div>
             </div>
+
         </div>
     </div>
 </section>
 
+<!-- OWNER CALL TO ACTION -->
 <section class="owner-banner">
     <div class="container">
+
         <div class="owner-banner-content">
             <div>
                 <span>HAVE AN EMPTY PARKING SPACE?</span>
                 <h2>Turn your empty space into income.</h2>
-                <p>Share your parking space with people who need it.</p>
+                <p>
+                    Share your parking space with people who need it.
+                </p>
             </div>
 
             <a href="{% url 'register' %}"
@@ -170,7 +186,9 @@
                 <i class="fa-solid fa-arrow-right ms-2"></i>
             </a>
         </div>
+
     </div>
 </section>
+
 
 {% endblock %}

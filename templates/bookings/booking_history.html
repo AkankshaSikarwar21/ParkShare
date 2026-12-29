@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My bookings | ParkShare{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <h1 class="fw-bold">My bookings</h1>
+  <div class="row g-3 mt-2">
+  {% for booking in bookings %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <span class="badge bg-success">{{ booking.get_status_display }}</span>
+          <h2 class="h4 fw-bold mt-2">{{ booking.space.title }}</h2>
+          <p>{{ booking.start_time|date:"d M Y, H:i" }} – {{ booking.end_time|date:"d M Y, H:i" }}</p>
+          <p class="fw-bold">₹{{ booking.total_amount }}</p>
+          {% if booking.status == "PENDING" or booking.status == "CONFIRMED" %}
+          <form method="post" action="{% url 'cancel_booking' booking.id %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger rounded-pill" type="submit">Cancel booking</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>No bookings yet.</p>
+  {% endfor %}
+  </div>
+  <a href="{% url 'search_spaces' %}" class="btn btn-success rounded-pill mt-4">Find parking</a>
+</section>
+{% endblock %}

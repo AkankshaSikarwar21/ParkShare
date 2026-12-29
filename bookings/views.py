@@ -19,69 +19,59 @@ def my_bookings(request):
 
     return render(
         request,
-        "bookings/my_bookings.html",
+        "bookings/booking_history.html",
         {"bookings": bookings}
     )
 
 @login_required
 def create_booking(request, parking_id):
+    from datetime import date, timedelta
+    from django.db import transaction
+    from .slots import available_slots, occupied
 
-    space = get_object_or_404(
-        ParkingSpace,
-        id=parking_id,
-        is_available=True
-    )
-
+    space = get_object_or_404(ParkingSpace, id=parking_id, is_available=True)
     if space.owner == request.user:
         messages.error(request, "You cannot book your own parking space.")
-        return redirect("parking_detail", pk=space.id)
+        return redirect("search_spaces")
 
     if request.method == "POST":
-
         try:
-            start_time = timezone.make_aware(
-                datetime.fromisoformat(request.POST.get("start_time"))
-            )
-
-            end_time = timezone.make_aware(
-                datetime.fromisoformat(request.POST.get("end_time"))
-            )
-
-            if start_time <= timezone.now():
-                raise ValueError("Start time must be in the future.")
-
-            if end_time <= start_time:
-                raise ValueError("End time must be after start time.")
-
-            hours = Decimal(
-                str((end_time - start_time).total_seconds())
-            ) / Decimal("3600")
-
-            amount = (
-                hours * space.price_per_hour
-            ).quantize(Decimal("0.01"))
-
-        except (TypeError, ValueError, InvalidOperation):
-            messages.error(request, "Please enter valid booking dates and times.")
-            return redirect("create_booking", parking_id=space.id)
-
-        booking = Booking.objects.create(
-            seeker=request.user,
-            space=space,
-            start_time=start_time,
-            end_time=end_time,
-            total_amount=amount
-        )
-
+            value = request.POST.get("slot_start", "")
+            local_start = datetime.strptime(value, "%Y-%m-%dT%H:%M")
+            if local_start.strftime("%Y-%m-%dT%H:%M") != value or local_start.minute != 0 or not 8 <= local_start.hour < 22:
+                raise ValueError
+            start = timezone.make_aware(local_start)
+            end = start + timedelta(hours=1)
+            with transaction.atomic():
+                space = get_object_or_404(
+                    ParkingSpace.objects.select_for_update(), id=parking_id, is_available=True
+                )
+                if space.owner == request.user or start <= timezone.now() or occupied(space, start, end):
+                    raise ValueError
+                Booking.objects.create(
+                    seeker=request.user, space=space, start_time=start, end_time=end,
+                    total_amount=space.price_per_hour,
+                )
+        except (TypeError, ValueError, OverflowError):
+            messages.error(request, "That slot is invalid or no longer available. Please choose another.")
+            return redirect("create_booking", parking_id=parking_id)
         messages.success(request, "Your booking request has been submitted.")
-
         return redirect("my_bookings")
 
-    return render(
-        request,
-        "bookings/create.html",
-        {"space": space}
-    )
+    today = timezone.localdate()
+    try:
+        day = date.fromisoformat(request.GET.get("date", today.isoformat()))
+        if day < today or day == date.max:
+            raise ValueError
+    except ValueError:
+        day = today
+        messages.error(request, "Please choose today or a future date.")
+    destination = f"{space.address}, {space.city}"
+    return render(request, "bookings/booking_form.html", {
+        "space": space, "today": today.isoformat(), "selected_date": day.isoformat(),
+        "slots": available_slots(space, day), "destination": destination,
+    })
+
 
 @login_required
 @require_POST

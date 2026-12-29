@@ -38,10 +38,12 @@ def search_spaces(request):
 
     if max_price:
         try:
-            spaces = spaces.filter(
-                price_per_hour__lte=float(max_price)
-            )
-        except ValueError:
+            from decimal import Decimal, InvalidOperation
+            price = Decimal(max_price)
+            if not price.is_finite() or price < 0:
+                raise InvalidOperation
+            spaces = spaces.filter(price_per_hour__lte=price)
+        except (InvalidOperation, ValueError):
             messages.error(request, "Please enter a valid maximum price.")
 
     return render(request, "parking/search.html", {
