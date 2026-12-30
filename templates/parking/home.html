@@ -136,36 +136,111 @@
     </div>
 </section>
 
+
 <!-- FEATURES SECTION -->
-<section class="features-section">
+<section class="features-section py-5">
     <div class="container">
 
-        <div class="section-heading text-center">
+        <div class="section-heading text-center mb-5">
             <span>WHY PARKSHARE?</span>
             <h2>Parking without the headache.</h2>
-            <p>Everything you need for a smoother parking experience.</p>
+            <p>
+                Everything you need for a smarter, easier
+                and more convenient parking experience.
+            </p>
         </div>
 
         <div class="row g-4">
 
-            <div class="col-md-4">
-                <div class="feature-card">
+            <!-- Feature 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
                     <i class="fa-solid fa-map-location-dot"></i>
-                                </div>
-
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <i class="fa-solid fa-wallet"></i>
-                    <h4>Earn from your space</h4>
+                    <h4>Find Nearby Parking</h4>
                     <p>
-                        Make your unused parking space a source of income.
+                        Discover available parking spaces
+                        near your destination without wasting
+                        time searching.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h4>Easy Slot Booking</h4>
+                    <p>
+                        Find your preferred parking space,
+                        select a suitable time and book
+                        conveniently.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
+                    <i class="fa-solid fa-wallet"></i>
+                    <h4>Affordable Pricing</h4>
+                    <p>
+                        Compare parking options and choose
+                        a space that matches your budget.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
+                    <i class="fa-solid fa-car"></i>
+                    <h4>Flexible Parking Options</h4>
+                    <p>
+                        Explore parking spaces with different
+                        vehicle and location options.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <h4>Earn from Your Space</h4>
+                    <p>
+                        Turn your unused parking space into
+                        an income opportunity by listing it
+                        on ParkShare.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card h-100">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <h4>Simple Management</h4>
+                    <p>
+                        Manage your parking listings and
+                        bookings conveniently through
+                        your dashboard.
                     </p>
                 </div>
             </div>
 
         </div>
+
+        <div class="text-center mt-5">
+            <a href="{% url 'search_spaces' %}"
+               class="btn btn-success rounded-pill px-4 py-2">
+                Explore Parking Spaces
+                <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+
     </div>
 </section>
+<!-- END FEATURES SECTION -->
 
 <!-- OWNER CALL TO ACTION -->
 <section class="owner-banner">
